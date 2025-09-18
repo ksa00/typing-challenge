@@ -5,7 +5,7 @@
 $db_host = 'localhost';      // Usually 'localhost'
 $db_name = 'typing_test_db'; // The name of the database you created
 $db_user = 'root';           // Your database username
-$db_pass = '';               // Your database password (leave empty if you have no password)
+$db_pass = 'root';               // Your database password (leave empty if you have no password)
 
 // --- Do Not Edit Below This Line ---
 
