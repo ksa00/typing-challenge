@@ -10,7 +10,7 @@ $new_wpm = $input['wpm'];
 $new_accuracy = $input['accuracy'];
 
 $player_found = false;
-foreach ($leaderboard as &$score) { // Use reference '&' to modify in place
+foreach ($leaderboard as &$score) { 
     if ($score['player_name'] === $new_name) {
         $player_found = true;
         if ($new_wpm > $score['wpm_score']) {
@@ -20,7 +20,7 @@ foreach ($leaderboard as &$score) { // Use reference '&' to modify in place
         break;
     }
 }
-unset($score); // Unset the reference
+unset($score); 
 
 if (!$player_found) {
     $leaderboard[] = [
@@ -36,7 +36,6 @@ usort($leaderboard, function($a, $b) {
 
 $leaderboard = array_slice($leaderboard, 0, 10);
 
-// JSON_PRETTY_PRINT makes the file human-readable
 file_put_contents($leaderboard_file, json_encode($leaderboard, JSON_PRETTY_PRINT));
 
 echo json_encode(['success' => true]);

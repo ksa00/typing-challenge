@@ -19,8 +19,6 @@ const accuracyStatElement = document.getElementById('accuracy-stat');
 const correctWordsStatElement = document.getElementById('correct-words-stat');
 const incorrectWordsStatElement = document.getElementById('incorrect-words-stat');
 const backspacesStatElement = document.getElementById('backspaces-stat');
-const resultTitleElement = document.getElementById('result-title');
-const resultParagraphElement = document.getElementById('result-paragraph');
 const tryAgainButton = document.getElementById('try-again-button');
 const leaderboardButton = document.getElementById('leaderboard-button');
 const summaryView = document.getElementById('summary-view');
@@ -28,7 +26,7 @@ const leaderboardView = document.getElementById('leaderboard-view');
 const backToStatsButton = document.getElementById('back-to-stats-button');
 
 // --- State Variables ---
-const GAME_TIME = 1;
+const GAME_TIME = 60;
 let words = [];
 let currentWordIndex = 0;
 let timer;
@@ -56,11 +54,11 @@ function showScreen(screenToShow) {
 function enterTest() {
     currentPlayerName = usernameInput.value.trim();
     if (currentPlayerName === '') {
-        alert('Please enter a username to start.');
+        alert('ユーザー名を入力してください。');
         return;
     }
     showScreen(mainContainer);
-    playerGreetingElement.innerText = `Hello, ${currentPlayerName}!`;
+    playerGreetingElement.innerText = `こんにちは、${currentPlayerName}さん！`;
     initializeGame();
 }
 
@@ -228,17 +226,6 @@ async function endGame() {
     correctWordsStatElement.innerText = correctWords;
     incorrectWordsStatElement.innerText = incorrectWords;
     backspacesStatElement.innerText = backspaceCount;
-
-    if (wpm > 75) {
-        resultTitleElement.innerText = "Excellent!";
-        resultParagraphElement.innerText = "You're a true speed demon! Your score is outstanding.";
-    } else if (wpm > 50) {
-        resultTitleElement.innerText = "Great!";
-        resultParagraphElement.innerText = "You scored higher than 65% of the people who have taken these tests.";
-    } else {
-        resultTitleElement.innerText = "Good Effort!";
-        resultParagraphElement.innerText = "Practice makes perfect! Keep trying to improve your score.";
-    }
 
     showScreen(resultsScreen);
 }
