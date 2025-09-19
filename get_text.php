@@ -1,21 +1,10 @@
 <?php
-require_once 'db.php';
+header('Content-Type: application/json');
 
-try {
-    // Fetch ONE random long text entry from the database.
-    $stmt = $pdo->query("SELECT content FROM texts ORDER BY RAND() LIMIT 1");
-    $long_text = $stmt->fetchColumn();
+$json_file = __DIR__ . '/texts.json';
+$data = json_decode(file_get_contents($json_file), true);
 
-    if (!$long_text) {
-        $long_text = 'Error: No text found in the database. Please insert content into the "texts" table.';
-    }
-    
-    // Send the entire text block back as JSON.
-    header('Content-Type: application/json');
-    echo json_encode(['text' => $long_text]);
+$random_paragraph = $data['paragraphs'][array_rand($data['paragraphs'])];
 
-} catch (PDOException $e) {
-    http_response_code(500);
-    echo json_encode(['error' => 'Database error: ' . $e->getMessage()]);
-}
+echo json_encode(['text' => $random_paragraph]);
 ?>

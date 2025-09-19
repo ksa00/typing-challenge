@@ -1,54 +1,43 @@
 <?php
-require_once 'db.php';
-
 header('Content-Type: application/json');
+$leaderboard_file = __DIR__ . '/leaderboard.json';
 
-// Default response
-$response = ['success' => false, 'message' => 'Invalid request.'];
+$leaderboard = json_decode(file_get_contents($leaderboard_file), true);
+$input = json_decode(file_get_contents('php://input'), true);
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $json_data = file_get_contents('php://input');
-    $data = json_decode($json_data);
+$new_name = $input['name'];
+$new_wpm = $input['wpm'];
+$new_accuracy = $input['accuracy'];
 
-    if (isset($data->name) && isset($data->wpm) && isset($data->accuracy)) {
-        $name = trim($data->name);
-        $wpm = (int)$data->wpm;
-        $accuracy = (int)$data->accuracy;
-
-        if (!empty($name) && $wpm >= 0 && $accuracy >= 0) {
-            try {
-                // Step 1: Check if the player already exists.
-                $sql_check = "SELECT wpm_score FROM leaderboard WHERE player_name = ?";
-                $stmt_check = $pdo->prepare($sql_check);
-                $stmt_check->execute([$name]);
-                $existing_score = $stmt_check->fetchColumn();
-
-                if ($existing_score === false) {
-                    // Step 2a: Player does not exist, so INSERT a new record.
-                    $sql_insert = "INSERT INTO leaderboard (player_name, wpm_score, accuracy) VALUES (?, ?, ?)";
-                    $stmt_insert = $pdo->prepare($sql_insert);
-                    $stmt_insert->execute([$name, $wpm, $accuracy]);
-                    $response = ['success' => true, 'message' => 'New high score saved!'];
-                } else {
-                    // Step 2b: Player exists, compare scores.
-                    if ($wpm > $existing_score) {
-                        // New score is better, so UPDATE the existing record.
-                        $sql_update = "UPDATE leaderboard SET wpm_score = ?, accuracy = ? WHERE player_name = ?";
-                        $stmt_update = $pdo->prepare($sql_update);
-                        $stmt_update->execute([$wpm, $accuracy, $name]);
-                        $response = ['success' => true, 'message' => 'Congratulations, new high score!'];
-                    } else {
-                        // New score is not better, do nothing.
-                        $response = ['success' => false, 'message' => 'Your previous high score of ' . $existing_score . ' WPM is better.'];
-                    }
-                }
-            } catch (PDOException $e) {
-                http_response_code(500);
-                $response = ['success' => false, 'message' => 'Database error: ' . $e->getMessage()];
-            }
+$player_found = false;
+foreach ($leaderboard as &$score) { // Use reference '&' to modify in place
+    if ($score['player_name'] === $new_name) {
+        $player_found = true;
+        if ($new_wpm > $score['wpm_score']) {
+            $score['wpm_score'] = $new_wpm;
+            $score['accuracy'] = $new_accuracy;
         }
+        break;
     }
 }
+unset($score); // Unset the reference
 
-echo json_encode($response);
+if (!$player_found) {
+    $leaderboard[] = [
+        'player_name' => $new_name,
+        'wpm_score' => $new_wpm,
+        'accuracy' => $new_accuracy
+    ];
+}
+
+usort($leaderboard, function($a, $b) {
+    return $b['wpm_score'] <=> $a['wpm_score'];
+});
+
+$leaderboard = array_slice($leaderboard, 0, 10);
+
+// JSON_PRETTY_PRINT makes the file human-readable
+file_put_contents($leaderboard_file, json_encode($leaderboard, JSON_PRETTY_PRINT));
+
+echo json_encode(['success' => true]);
 ?>

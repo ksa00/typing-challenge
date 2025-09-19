@@ -1,8 +1,8 @@
-// --- Element References ---
+// --- Element References (Defined once, reliably) ---
 const welcomeScreen = document.getElementById('welcome-screen');
 const startButton = document.getElementById('start-button');
 const usernameInput = document.getElementById('username-input');
-const mainContainer = document.querySelector('.container');
+const mainContainer = document.getElementById('test-container');
 const resultsScreen = document.getElementById('results-screen');
 
 const timerElement = document.getElementById('timer');
@@ -46,15 +46,20 @@ let incorrectChars = 0;
 
 // --- Main Game Flow ---
 
+function showScreen(screenToShow) {
+    welcomeScreen.classList.add('hidden');
+    mainContainer.classList.add('hidden');
+    resultsScreen.classList.add('hidden');
+    screenToShow.classList.remove('hidden');
+}
+
 function enterTest() {
     currentPlayerName = usernameInput.value.trim();
     if (currentPlayerName === '') {
         alert('Please enter a username to start.');
         return;
     }
-    welcomeScreen.classList.add('hidden');
-    resultsScreen.classList.add('hidden');
-    mainContainer.classList.remove('hidden');
+    showScreen(mainContainer);
     playerGreetingElement.innerText = `Hello, ${currentPlayerName}!`;
     initializeGame();
 }
@@ -90,7 +95,8 @@ async function appendMoreWords() {
         const newWords = data.text.split(/\s+/).filter(word => word.length > 0);
         words.push(...newWords);
         
-        newWords.forEach(word => {
+        textDisplayElement.innerHTML = '';
+        words.forEach(word => {
             const wordDiv = document.createElement('div');
             wordDiv.className = 'word';
             word.split('').forEach(char => {
@@ -105,6 +111,9 @@ async function appendMoreWords() {
             wordDiv.appendChild(spaceSpan);
             textDisplayElement.appendChild(wordDiv);
         });
+        if(textDisplayElement.children[currentWordIndex]) {
+            textDisplayElement.children[currentWordIndex].classList.add('active');
+        }
     } catch (error) {
         console.error("Error fetching more words:", error);
     }
@@ -114,6 +123,8 @@ function handleInput() {
     if (!gameStarted) {
         startGame();
     }
+
+    if (!words[currentWordIndex]) return;
 
     const currentWordDiv = textDisplayElement.children[currentWordIndex];
     const typedValue = userInputElement.value;
@@ -133,16 +144,13 @@ function handleInput() {
         }
 
         const wordSpans = currentWordDiv.querySelectorAll('.char');
-        const sourceChars = sourceWord.split('');
-        sourceChars.forEach((sourceChar, index) => {
+        sourceWord.split('').forEach((sourceChar, index) => {
             const span = wordSpans[index];
             if (span) {
                 const typedChar = typedWord[index];
                 if (typedChar === sourceChar) {
                     span.classList.add('correct');
-                    span.classList.remove('incorrect');
                 } else {
-                    span.classList.remove('correct');
                     span.classList.add('incorrect');
                 }
             }
@@ -213,12 +221,10 @@ async function endGame() {
     const accuracy = totalChars > 0 ? Math.round((correctChars / totalChars) * 100) : 0;
     const wpm = Math.round(correctChars / 5);
 
-    // Auto-submit score to the leaderboard
     await submitScore(currentPlayerName, wpm, accuracy);
 
-    // Populate the results screen
     finalWpmElement.innerText = wpm;
-    accuracyStatElement.innerText = accuracy;
+    accuracyStatElement.innerText = `${accuracy}%`;
     correctWordsStatElement.innerText = correctWords;
     incorrectWordsStatElement.innerText = incorrectWords;
     backspacesStatElement.innerText = backspaceCount;
@@ -234,35 +240,9 @@ async function endGame() {
         resultParagraphElement.innerText = "Practice makes perfect! Keep trying to improve your score.";
     }
 
-    // Show the results screen
-    mainContainer.classList.add('hidden');
-    resultsScreen.classList.remove('hidden');
-    summaryView.classList.remove('hidden');
-    leaderboardView.classList.add('hidden');
+    showScreen(resultsScreen);
 }
 
-// --- Global Event Listeners ---
-startButton.addEventListener('click', enterTest);
-usernameInput.addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') {
-        enterTest();
-    }
-});
-userInputElement.addEventListener('input', handleInput);
-userInputElement.addEventListener('keydown', (e) => { if (e.key === 'Backspace') backspaceCount++; });
-resetButton.addEventListener('click', initializeGame);
-tryAgainButton.addEventListener('click', () => {
-    resultsScreen.classList.add('hidden');
-    mainContainer.classList.remove('hidden');
-    initializeGame();
-});
-leaderboardButton.addEventListener('click', displayLeaderboard);
-backToStatsButton.addEventListener('click', () => {
-    leaderboardView.classList.add('hidden');
-    summaryView.classList.remove('hidden');
-});
-
-// --- Functions ---
 async function submitScore(playerName, wpm, accuracy) {
     try {
         await fetch('submit_score.php', {
@@ -288,6 +268,32 @@ async function displayLeaderboard() {
         
         summaryView.classList.add('hidden');
         leaderboardView.classList.remove('hidden');
+        leaderboardButton.classList.add('hidden');
+        tryAgainButton.classList.add('hidden');
+        backToStatsButton.classList.remove('hidden');
 
     } catch (error) { console.error('Error fetching leaderboard:', error); }
 }
+
+// --- Global Event Listeners (Attached once, reliably) ---
+startButton.addEventListener('click', enterTest);
+usernameInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') enterTest();
+});
+userInputElement.addEventListener('input', handleInput);
+userInputElement.addEventListener('keydown', (e) => {
+    if (e.key === 'Backspace') backspaceCount++;
+});
+resetButton.addEventListener('click', initializeGame);
+tryAgainButton.addEventListener('click', () => {
+    showScreen(mainContainer);
+    initializeGame();
+});
+leaderboardButton.addEventListener('click', displayLeaderboard);
+backToStatsButton.addEventListener('click', () => {
+    leaderboardView.classList.add('hidden');
+    summaryView.classList.remove('hidden');
+    leaderboardButton.classList.remove('hidden');
+    tryAgainButton.classList.remove('hidden');
+    backToStatsButton.classList.add('hidden');
+});

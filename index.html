@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Typing Speed Challenge</title>
     <!-- The version number forces the browser to load the new file -->
-    <script src="script.js?v=FINAL" defer></script>
-    <link rel="stylesheet" href="style.css">
+    <script src="script.js?v=ULTIMATE_FIX" defer></script>
+    <link rel="stylesheet" href="style.css?v=ULTIMATE_FIX">
 </head>
 <body>
 
-    <!-- Welcome Screen (visible on load) -->
+    <!-- SCREEN 1: Welcome Screen (visible on load) -->
     <div id="welcome-screen">
         <div class="input__container">
             <div class="shadow__input"></div>
@@ -21,8 +21,8 @@
         </div>
     </div>
 
-    <!-- Main application container (hidden on load) -->
-    <div class="container hidden">
+    <!-- SCREEN 2: Main application container (hidden on load) -->
+    <div id="test-container" class="container hidden">
         <div id="test-info">
             <div id="live-wpm">0 WPM</div>
             <div id="player-greeting"></div>
@@ -37,15 +37,13 @@
         </div>
     </div>
 
-    <!-- The beautiful results screen (hidden on load) -->
+    <!-- SCREEN 3: The NEW, SIMPLE results screen (hidden on load) -->
     <div id="results-screen" class="hidden">
+        <!-- This is the summary card -->
          <div class="results-summary-container">
-            <div class="confetti">
-                <div class="confetti-piece"></div><div class="confetti-piece"></div><div class="confetti-piece"></div><div class="confetti-piece"></div><div class="confetti-piece"></div><div class="confetti-piece"></div><div class="confetti-piece"></div><div class="confetti-piece"></div><div class="confetti-piece"></div><div class="confetti-piece"></div><div class="confetti-piece"></div><div class="confetti-piece"></div><div class="confetti-piece"></div><div class="confetti-piece"></div><div class="confetti-piece"></div><div class="confetti-piece"></div><div class="confetti-piece"></div><div class="confetti-piece"></div><div class="confetti-piece"></div>
-            </div>
             <div class="results-summary-container__result">
                 <div class="heading-tertiary">Your Result</div>
-                <div class="result-box">
+                <div class="wpm-circle">
                     <div id="final-wpm" class="heading-primary">0</div>
                     <p class="result">WPM</p>
                 </div>
@@ -55,28 +53,30 @@
                 </div>
             </div>
             <div class="results-summary-container__options">
+                <!-- This div contains TWO possible views: summary or leaderboard -->
                 <div id="summary-view">
                     <div class="heading-secondary heading-secondary--blue">Summary</div>
-                    <div class="summary-result-options">
-                        <div class="result-option result-option-accuracy"><div class="icon-box"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 20 20"><path stroke="#F55" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.25" d="M10 11.667a1.667 1.667 0 1 0 0-3.334 1.667 1.667 0 0 0 0 3.334Z"></path><path stroke="#F55" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.25" d="M17.5 10c-1.574 2.492-4.402 5-7.5 5s-5.926-2.508-7.5-5C4.416 7.632 6.66 5 10 5s5.584 2.632 7.5 5Z"></path></svg><span class="accuracy-icon-text">Accuracy</span></div><div class="result-box"><span id="accuracy-stat">0</span> / 100</div></div>
-                        <div class="result-option result-option-correct"><div class="icon-box"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 20 20"><path stroke="#FFB21E" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.25" d="M16.667 5 7.5 14.167 3.333 10"></path></svg><span class="correct-icon-text">Correct Words</span></div><div class="result-box"><span id="correct-words-stat">0</span></div></div>
-                        <div class="result-option result-option-incorrect"><div class="icon-box"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 20 20"><path stroke="#00BB8F" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.25" d="M15 5 5 15M5 5l10 10"></path></svg><span class="incorrect-icon-text">Incorrect Words</span></div><div class="result-box"><span id="incorrect-words-stat">0</span></div></div>
-                        <div class="result-option result-option-backspace"><div class="icon-box"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 20 20"><path stroke="#1125D6" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.25" d="M6.667 8.333H17.5m-5.833-3.333L17.5 8.333l-5.833 3.334M2.5 5v10"></path></svg><span class="backspace-icon-text">Backspaces</span></div><div class="result-box"><span id="backspaces-stat">0</span></div></div>
-                        <div class="summary__cta">
-                            <button id="leaderboard-button" class="btn btn__continue">Leaderboard</button>
-                            <button id="try-again-button" class="btn btn__continue">Try Again</button>
-                        </div>
+                    <div class="stats-list">
+                        <div class="stat-item"><span>Accuracy</span><span id="accuracy-stat">0%</span></div>
+                        <div class="stat-item"><span>Correct Words</span><span id="correct-words-stat">0</span></div>
+                        <div class="stat-item"><span>Incorrect Words</span><span id="incorrect-words-stat">0</span></div>
+                        <div class="stat-item"><span>Backspaces</span><span id="backspaces-stat">0</span></div>
                     </div>
                 </div>
                 <div id="leaderboard-view" class="hidden">
-                    <h3>Leaderboard (Top 10)</h3>
+                    <div class="heading-secondary heading-secondary--blue">Leaderboard</div>
                     <table id="leaderboard-table">
                         <thead><tr><th>Rank</th><th>Name</th><th>WPM</th><th>Accuracy</th></tr></thead>
                         <tbody id="leaderboard-body"></tbody>
                     </table>
-                    <button id="back-to-stats-button" class="btn btn__continue" style="margin-top: 15px;">Back to Stats</button>
                 </div>
             </div>
+        </div>
+        <!-- DEFINITIVE FIX: Buttons are outside the complex container -->
+        <div class="results-buttons">
+            <button id="leaderboard-button" class="btn">Leaderboard</button>
+            <button id="back-to-stats-button" class="btn hidden">Back to Stats</button>
+            <button id="try-again-button" class="btn">Try Again</button>
         </div>
     </div>
 
